@@ -3,13 +3,13 @@
 ## Presentation Tier (Client Side)
 - [x] HTML pages built with Flask/Jinja templates using a shared base layout — `templates/base.html`, every page uses `{% extends "base.html" %}`
 - [x] Custom CSS with a consistent color scheme and typography — `static/css/style.css` (no framework; CSS variables for black/navy/blue/yellow palette)
-- [x] JavaScript used in a meaningful way — `static/js/main.js`: client-side validation, live profit estimate, diesel price fetch, compare selection, delete confirmation
-- [x] Usable on a computer and a phone — responsive breakpoints at 1000px and 640px
+- [x] JavaScript used in a meaningful way — `static/js/main.js`: client-side validation (same rules as the server), live profit estimate and target rate, diesel price by region, compare selection, delete confirmation
+- [x] Usable on a computer and a phone — responsive breakpoints at 1000px, 900px and 640px
 
 ## Application Tier (Server Side)
 - [x] Flask app with at least three routes, one accepting POST — 8 routes; POST on `/loads/new`, `/loads/<id>/edit`, `/loads/<id>/delete`
-- [x] Business logic in Python — `calculator.py` (costs, net profit, margin, per-mile figures, Accept/Negotiate/Decline decision, dashboard summary)
-- [x] Input validation and error handling with friendly messages — `validation.py`, flash messages, field-level errors, 404/500 pages, API fallback
+- [x] Business logic in Python — `calculator.py` (costs, estimated net profit, margin, per-mile figures, target rate, Accept/Negotiate/Decline decision, dashboard summary and chart data)
+- [x] Input validation and error handling with friendly messages — `validation.py`, flash messages, field-level errors, 404/500 pages, API fallback, sanitized API error logs
 
 ## Data Tier
 - [x] Data saved and loaded between sessions using SQLite — `database.py`, `loadiq.db`
@@ -31,3 +31,6 @@
 ## Bonus
 - [x] Database (+5): SQLite with create (`create_load`), read (`get_load`, `get_all_loads`, `get_loads_by_ids`), update (`update_load`), and delete (`delete_load`)
 - [x] Third-party API other than AI (+5): EIA API, key stored in `EIA_API_KEY`
+
+## Testing
+- [x] 24 automated tests pass (`python -m unittest -v`): calculations, status boundaries, target rate, validation, database CRUD, EIA success/failure, key never logged or sent to the browser, routes

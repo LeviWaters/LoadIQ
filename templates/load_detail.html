@@ -19,12 +19,13 @@
   <strong>Recommendation: {{ load.recommendation }}</strong>
   <span>
     {% if load.status == 'Profitable' %}
-      This load clears the {{ '%.0f'|format(target_margin) }}% target margin.
+      This load meets the {{ '%.0f'|format(target_margin) }}% target margin (estimated).
     {% elif load.status == 'Low Margin' %}
-      This load covers its costs but earns less than the {{ '%.0f'|format(target_margin) }}% target margin.
-      Break-even rate: {{ load.total_expenses|money }}.
+      This load covers its estimated costs but earns less than the {{ '%.0f'|format(target_margin) }}% target margin.
+      Ask for at least {{ load.target_rate|money }} to reach {{ '%.0f'|format(target_margin) }}%.
     {% else %}
-      This load costs more to run than it pays. You would need at least {{ load.total_expenses|money }} to break even.
+      This load is estimated to cost more to run than it pays. Break-even is {{ load.break_even_rate|money }};
+      ask for at least {{ load.target_rate|money }} to reach {{ '%.0f'|format(target_margin) }}%.
     {% endif %}
   </span>
 </div>
@@ -32,9 +33,30 @@
 <section class="kpi-strip">
   <div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-value">{{ load.revenue|money }}</div><div class="kpi-sub">{{ load.revenue_per_mile|money }} / mi</div></div>
   <div class="kpi"><div class="kpi-label">Total expenses</div><div class="kpi-value">{{ load.total_expenses|money }}</div><div class="kpi-sub">{{ load.cost_per_mile|money }} / mi</div></div>
-  <div class="kpi"><div class="kpi-label">Net profit</div><div class="kpi-value text-{{ tone }}">{{ load.net_profit|money }}</div><div class="kpi-sub">Revenue &minus; expenses</div></div>
-  <div class="kpi"><div class="kpi-label">Profit margin</div><div class="kpi-value text-{{ tone }}">{{ '%.1f'|format(load.profit_margin) }}%</div><div class="kpi-sub">Target {{ '%.0f'|format(target_margin) }}%</div></div>
-  <div class="kpi"><div class="kpi-label">Profit per mile</div><div class="kpi-value text-{{ tone }}">{{ load.profit_per_mile|money }}</div><div class="kpi-sub">{{ '{:,.0f}'.format(load.total_miles) }} total miles</div></div>
+  <div class="kpi"><div class="kpi-label">Est. net profit</div><div class="kpi-value text-{{ tone }}">{{ load.net_profit|money }}</div><div class="kpi-sub">Revenue &minus; expenses</div></div>
+  <div class="kpi"><div class="kpi-label">Est. profit margin</div><div class="kpi-value text-{{ tone }}">{{ '%.1f'|format(load.profit_margin) }}%</div><div class="kpi-sub">Target {{ '%.0f'|format(target_margin) }}%</div></div>
+  <div class="kpi"><div class="kpi-label">Est. profit / mile</div><div class="kpi-value text-{{ tone }}">{{ load.profit_per_mile|money }}</div><div class="kpi-sub">{{ '{:,.0f}'.format(load.total_miles) }} total miles</div></div>
+</section>
+
+<!-- Target rate calculator: the minimum rate that reaches the target margin. -->
+<section class="panel">
+  <div class="panel-header">
+    <h2>Target Rate Calculator</h2>
+    <span class="muted">Rate needed for a {{ '%.0f'|format(target_margin) }}% profit margin</span>
+  </div>
+  <div class="rate-grid">
+    <div class="rate-item"><div class="kpi-label">Break-even rate</div><div class="rate-value">{{ load.break_even_rate|money }}</div><div class="kpi-sub">Covers all estimated costs</div></div>
+    <div class="rate-item rate-target"><div class="kpi-label">Target rate</div><div class="rate-value">{{ load.target_rate|money }}</div><div class="kpi-sub">Expenses &divide; {{ '%.2f'|format(1 - target_margin / 100) }}</div></div>
+    <div class="rate-item"><div class="kpi-label">Target per loaded mile</div><div class="rate-value">{{ load.target_rate_per_loaded_mile|money }}</div><div class="kpi-sub">{{ '{:,.0f}'.format(load.loaded_miles) }} loaded miles</div></div>
+    <div class="rate-item">
+      {% if load.rate_gap > 0 %}
+        <div class="kpi-label">Raise rate by</div><div class="rate-value text-bad">{{ load.rate_gap|money }}</div>
+      {% else %}
+        <div class="kpi-label">Above target by</div><div class="rate-value text-good">{{ (-load.rate_gap)|money }}</div>
+      {% endif %}
+      <div class="kpi-sub">Current rate {{ load.revenue|money }}</div>
+    </div>
+  </div>
 </section>
 
 <div class="two-col">

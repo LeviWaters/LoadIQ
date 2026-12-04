@@ -49,7 +49,7 @@ def get_diesel_price(region="NUS"):
         data = _fetch_from_eia(region)
         expires = time.time() + CACHE_SECONDS
     except Exception as error:  # network error, bad key, unexpected data...
-        print(f"[LoadIQ] EIA diesel price unavailable: {error}")
+        print(f"[LoadIQ] EIA diesel price unavailable ({region}): {safe_error_message(error)}")
         data = _fallback_price(region)
         expires = time.time() + FAILURE_CACHE_SECONDS
 
@@ -81,14 +81,37 @@ def _fetch_from_eia(region):
         raise ValueError(f"EIA returned no data for {series_id}")
 
     newest = rows[0]
+    price = float(newest["value"])
+    if price <= 0:
+        raise ValueError("EIA returned a price that is not positive")
     return {
-        "price": round(float(newest["value"]), 3),
+        "price": round(price, 3),
         "period": newest["period"],
         "region": region,
         "region_name": REGIONS[region],
         "live": True,
         "source": "EIA weekly retail",
     }
+
+
+def safe_error_message(error):
+    """
+    Describe an error WITHOUT printing its full text.
+
+    Errors from the requests library include the full request URL, and our URL
+    contains ?api_key=... . Printing the error directly could leak the key into
+    the terminal or a log file. For those errors we only print the error type
+    and the HTTP status code, for example "HTTPError (status 403)".
+    Errors we raise ourselves (like "EIA_API_KEY is not set") never contain
+    the key, so their message is safe to show.
+    """
+    name = type(error).__name__
+    if isinstance(error, requests.RequestException):
+        response = getattr(error, "response", None)
+        if response is not None:
+            return f"{name} (status {response.status_code})"
+        return name
+    return f"{name}: {error}"
 
 
 def _fallback_price(region):

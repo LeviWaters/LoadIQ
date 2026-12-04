@@ -397,6 +397,63 @@ select:focus, .toolbar input:focus { border-color: var(--blue); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
+/* ---------- Estimate note & target rate ---------- */
+.estimate-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.subhead {
+  margin: 4px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--navy);
+}
+
+.rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.rate-item { padding: 10px 14px; border-right: 1px solid var(--border-light); }
+.rate-item:last-child { border-right: 0; }
+.rate-target { background: #fff8e0; border-left: 3px solid var(--yellow); }
+.rate-value { font-size: 18px; font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+/* ---------- Dashboard charts (plain CSS bars, no chart library) ---------- */
+.chart-row { margin-bottom: 14px; }
+
+.hbar-row {
+  display: grid;
+  grid-template-columns: 96px 1fr 96px;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+}
+.hbar-label { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar-value { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.hbar-track {
+  position: relative;
+  height: 14px;
+  background: #f0f2f4;
+}
+.hbar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  min-width: 2px;
+  border-radius: 0 2px 2px 0;  /* rounded only at the data end */
+}
+.hbar-fill.is-loss { left: auto; border-radius: 2px 0 0 2px; }
+.zero-line { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+
+.fill-good, .swatch.fill-good { background: #2e8b4e; }
+.fill-warn, .swatch.fill-warn { background: #c98a12; }
+.fill-bad,  .swatch.fill-bad  { background: #c0392b; }
+
+.chart-note { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
+.chart-legend { margin-top: 8px; }
+
 /* ---------- Responsive: tablets ---------- */
 @media (max-width: 1000px) {
   .kpi-strip { grid-template-columns: repeat(3, 1fr); }
@@ -429,5 +486,8 @@ select:focus, .toolbar input:focus { border-color: var(--blue); }
   .fuel-controls select { max-width: none; }
   .toolbar input[type="search"] { width: 100%; }
   .detail-list div { grid-template-columns: 1fr; }
+  .rate-grid { grid-template-columns: repeat(2, 1fr); }
+  .rate-item { border-bottom: 1px solid var(--border-light); }
+  .hbar-row { grid-template-columns: 80px 1fr 78px; gap: 6px; }
   input[type="text"], input[type="search"], select { font-size: 16px; } /* stops iPhone zoom on focus */
 }

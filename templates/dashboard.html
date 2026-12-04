@@ -10,37 +10,80 @@
 
 {% block content %}
 {% if summary %}
+  <p class="estimate-note">All profit figures are <strong>estimates</strong> made before each trip from the rates and costs entered, not actual results.</p>
+
   <section class="kpi-strip">
     <div class="kpi">
       <div class="kpi-label">Loads analyzed</div>
       <div class="kpi-value">{{ summary.count }}</div>
-      <div class="kpi-sub">
-        <span class="text-good">{{ summary.profitable }} profitable</span> &middot;
-        <span class="text-warn">{{ summary.low_margin }} low</span> &middot;
-        <span class="text-bad">{{ summary.unprofitable }} unprofitable</span>
-      </div>
+      <div class="kpi-sub">Saved in load history</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Total revenue</div>
+      <div class="kpi-label">Total load revenue</div>
       <div class="kpi-value">{{ summary.total_revenue|money }}</div>
-      <div class="kpi-sub">All saved loads</div>
+      <div class="kpi-sub">Rates of all saved loads</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Total net profit</div>
+      <div class="kpi-label">Est. total net profit</div>
       <div class="kpi-value {{ 'text-bad' if summary.total_profit < 0 else 'text-good' }}">{{ summary.total_profit|money }}</div>
-      <div class="kpi-sub">After all operating costs</div>
+      <div class="kpi-sub">After estimated operating costs</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Average margin</div>
-      <div class="kpi-value">{{ '%.1f'|format(summary.avg_margin) }}%</div>
-      <div class="kpi-sub">Target: {{ '%.0f'|format(target_margin) }}% or higher</div>
+      <div class="kpi-label">Overall profit margin</div>
+      <div class="kpi-value">{{ '%.1f'|format(summary.overall_margin) }}%</div>
+      <div class="kpi-sub">Est. total profit &divide; total revenue</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Avg profit / mile</div>
-      <div class="kpi-value">{{ summary.avg_profit_per_mile|money }}</div>
-      <div class="kpi-sub">Includes empty miles</div>
+      <div class="kpi-label">Overall profit / mile</div>
+      <div class="kpi-value">{{ summary.overall_profit_per_mile|money }}</div>
+      <div class="kpi-sub">Est. total profit &divide; all miles</div>
     </div>
   </section>
+
+  <div class="two-col chart-row">
+    <!-- Chart 1: how many loads fall in each status (bars drawn with CSS widths) -->
+    <section class="panel">
+      <div class="panel-header"><h2>Load Profitability Distribution</h2><span class="muted">All loads</span></div>
+      <div class="panel-body">
+        {% for row in summary.distribution %}
+          {% set tone = {'Profitable': 'good', 'Low Margin': 'warn', 'Unprofitable': 'bad'}[row.status] %}
+          <div class="hbar-row" title="{{ row.status }}: {{ row.count }} of {{ summary.count }} loads ({{ '%.0f'|format(row.percent) }}%)">
+            <span class="hbar-label">{{ row.status }}</span>
+            <span class="hbar-track"><span class="hbar-fill fill-{{ tone }}" style="width: {{ '%.1f'|format(row.percent) }}%"></span></span>
+            <span class="hbar-value">{{ row.count }} &middot; {{ '%.0f'|format(row.percent) }}%</span>
+          </div>
+        {% endfor %}
+        <p class="chart-note">Profitable = margin {{ '%.0f'|format(target_margin) }}% or more &middot; Low Margin = 0% to under {{ '%.0f'|format(target_margin) }}% &middot; Unprofitable = estimated loss</p>
+      </div>
+    </section>
+
+    <!-- Chart 2: estimated net profit per load. Losses extend left of the zero line. -->
+    <section class="panel">
+      <div class="panel-header"><h2>Estimated Net Profit by Load</h2><span class="muted">{{ chart.rows|length }} most recent</span></div>
+      <div class="panel-body">
+        {% for row in chart.rows %}
+          {% set tone = {'Profitable': 'good', 'Low Margin': 'warn', 'Unprofitable': 'bad'}[row.status] %}
+          <div class="hbar-row" title="{{ row.load_number }}: {{ row.net_profit|money }} estimated ({{ row.status }})">
+            <a class="hbar-label" href="{{ url_for('load_detail', load_id=row.id) }}">{{ row.load_number }}</a>
+            <span class="hbar-track">
+              {% if chart.zero_at %}<span class="zero-line" style="left: {{ chart.zero_at }}%"></span>{% endif %}
+              {% if row.net_profit >= 0 %}
+                <span class="hbar-fill fill-{{ tone }}" style="left: {{ chart.zero_at }}%; width: {{ '%.1f'|format(row.width) }}%"></span>
+              {% else %}
+                <span class="hbar-fill fill-{{ tone }} is-loss" style="right: {{ 100 - chart.zero_at }}%; width: {{ '%.1f'|format(row.width) }}%"></span>
+              {% endif %}
+            </span>
+            <span class="hbar-value {{ 'text-bad' if row.net_profit < 0 }}">{{ row.net_profit|money }}</span>
+          </div>
+        {% endfor %}
+        <ul class="legend chart-legend">
+          <li><span class="swatch fill-good"></span>Profitable</li>
+          <li><span class="swatch fill-warn"></span>Low Margin</li>
+          <li><span class="swatch fill-bad"></span>Unprofitable</li>
+        </ul>
+      </div>
+    </section>
+  </div>
 
   <section class="panel">
     <div class="panel-header">
@@ -53,7 +96,7 @@
           <tr>
             <th>Load #</th><th>Customer</th><th>Lane</th>
             <th class="num">Revenue</th><th class="num">Miles</th>
-            <th class="num">Net Profit</th><th class="num">Margin</th>
+            <th class="num">Est. Net Profit</th><th class="num">Margin</th>
             <th class="num">Profit/Mi</th><th>Status</th>
           </tr>
         </thead>

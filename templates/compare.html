@@ -22,9 +22,10 @@
   ('Other expenses', 'other_expenses', 'money'),
   ('Total expenses', 'total_expenses', 'money'),
   ('Cost / mile', 'cost_per_mile', 'money'),
-  ('Net profit', 'net_profit', 'money'),
-  ('Profit margin', 'profit_margin', 'percent'),
-  ('Profit / mile', 'profit_per_mile', 'money'),
+  ('Est. net profit', 'net_profit', 'money'),
+  ('Est. profit margin', 'profit_margin', 'percent'),
+  ('Est. profit / mile', 'profit_per_mile', 'money'),
+  ('Target rate (' ~ '%.0f'|format(target_margin) ~ '% margin)', 'target_rate', 'money'),
 ] %}
 
 <section class="panel">

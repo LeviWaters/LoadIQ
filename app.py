@@ -16,9 +16,9 @@ from dotenv import load_dotenv
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
 
 import database as db
-from calculator import TARGET_MARGIN, expense_breakdown, summarize, with_results
+from calculator import TARGET_MARGIN, expense_breakdown, profit_chart, summarize, with_results
 from diesel_api import REGIONS, get_diesel_price
-from validation import validate_load_form
+from validation import NUMBER_FIELDS, TEXT_FIELDS, validate_load_form
 
 # Read the .env file and put its values into environment variables.
 load_dotenv()
@@ -69,7 +69,6 @@ def blank_form():
         "load_number": "", "customer": "", "origin": "", "destination": "",
         "revenue": "", "loaded_miles": "", "empty_miles": "0", "mpg": "6.5",
         "fuel_price": diesel["price"], "fuel_region": "NUS",
-        "fuel_price_source": price_source_label(diesel),
         "driver_pay_rate": "0.65", "overhead_per_mile": "0.75", "tolls": "0", "other_expenses": "0",
     }
 
@@ -80,11 +79,45 @@ def price_source_label(diesel):
     return diesel["source"]
 
 
+def describe_price_source(region, price):
+    """
+    The SERVER decides where a diesel price came from (the browser is not trusted).
+    If the price matches the current EIA price for the chosen region, label it as
+    EIA; otherwise the dispatcher typed it, so it is a manual entry.
+    """
+    diesel = get_diesel_price(region)
+    if abs(price - diesel["price"]) < 0.0005:
+        return price_source_label(diesel)
+    return "Manual entry"
+
+
+def current_source_text(form):
+    """Source line shown under the region picker when a form page loads."""
+    if form.get("fuel_price_source"):  # a saved load already has one
+        return form["fuel_price_source"]
+    try:
+        price = float(str(form.get("fuel_price", "")).replace("$", "").replace(",", ""))
+    except ValueError:
+        return "Manual entry"
+    return describe_price_source(form.get("fuel_region", "NUS"), price)
+
+
+def render_form(form, errors, mode, load_id=None, status=200):
+    """Show the new/edit form. The validation rules go to the template for main.js."""
+    return render_template(
+        "load_form.html", form=form, errors=errors, mode=mode, load_id=load_id,
+        regions=REGIONS, text_rules=TEXT_FIELDS, number_rules=NUMBER_FIELDS,
+        source_text=current_source_text(form),
+    ), status
+
+
 # ---------- Pages ----------
 @app.route("/")
 def dashboard():
     loads = [with_results(load) for load in db.get_all_loads()]
-    return render_template("dashboard.html", summary=summarize(loads), recent=loads[:8])
+    recent = loads[:8]
+    return render_template("dashboard.html", summary=summarize(loads), recent=recent,
+                           chart=profit_chart(recent))
 
 
 @app.route("/loads")
@@ -111,14 +144,13 @@ def new_load():
         data, errors = validate_load_form(request.form)
         if errors:
             flash("Please correct the highlighted fields.", "error")
-            return render_template("load_form.html", form=request.form, errors=errors,
-                                   regions=REGIONS, mode="new"), 400
+            return render_form(request.form, errors, "new", status=400)
+        data["fuel_price_source"] = describe_price_source(data["fuel_region"], data["fuel_price"])
         load_id = db.create_load(data)
         flash(f"Load {data['load_number']} saved.", "success")
         return redirect(url_for("load_detail", load_id=load_id))
 
-    return render_template("load_form.html", form=blank_form(), errors={},
-                           regions=REGIONS, mode="new")
+    return render_form(blank_form(), {}, "new")
 
 
 @app.route("/loads/<int:load_id>")
@@ -142,14 +174,19 @@ def edit_load(load_id):
         data, errors = validate_load_form(request.form)
         if errors:
             flash("Please correct the highlighted fields.", "error")
-            return render_template("load_form.html", form=request.form, errors=errors,
-                                   regions=REGIONS, mode="edit", load_id=load_id), 400
+            return render_form(request.form, errors, "edit", load_id, status=400)
+        # Keep the saved source if the region and price were not changed
+        # (an older EIA week is still an EIA price). Otherwise work it out again.
+        if (data["fuel_region"] == load["fuel_region"]
+                and abs(data["fuel_price"] - load["fuel_price"]) < 0.0005):
+            data["fuel_price_source"] = load["fuel_price_source"]
+        else:
+            data["fuel_price_source"] = describe_price_source(data["fuel_region"], data["fuel_price"])
         db.update_load(load_id, data)
         flash(f"Load {data['load_number']} updated.", "success")
         return redirect(url_for("load_detail", load_id=load_id))
 
-    return render_template("load_form.html", form=load, errors={},
-                           regions=REGIONS, mode="edit", load_id=load_id)
+    return render_form(load, {}, "edit", load_id)
 
 
 @app.route("/loads/<int:load_id>/delete", methods=["POST"])

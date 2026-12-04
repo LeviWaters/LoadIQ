@@ -34,13 +34,13 @@
   <text class="desc" x="48" y="193">compare, error</text>
   <rect class="box" x="36" y="212" width="268" height="60"/>
   <text class="file" x="48" y="234">static/css/style.css</text>
-  <text class="desc" x="48" y="253">Enterprise TMS styling, mobile layout</text>
+  <text class="desc" x="48" y="253">TMS styling, CSS charts, mobile layout</text>
   <rect class="box" x="36" y="286" width="268" height="100"/>
   <text class="file" x="48" y="308">static/js/main.js</text>
-  <text class="desc" x="48" y="327">Client-side validation</text>
-  <text class="desc" x="48" y="344">Live profit estimate while typing</text>
-  <text class="desc" x="48" y="361">fetch('/api/diesel-price') button</text>
-  <text class="desc" x="48" y="378">Compare selection, delete confirm</text>
+  <text class="desc" x="48" y="327">Validation (same rules as server)</text>
+  <text class="desc" x="48" y="344">Live estimate + target rate</text>
+  <text class="desc" x="48" y="361">fetch('/api/diesel-price') by region</text>
+  <text class="desc" x="48" y="378">Compare, delete confirm</text>
 
   <!-- Application tier -->
   <rect class="tier" x="400" y="70" width="300" height="470"/>
@@ -55,14 +55,14 @@
   <text class="desc" x="428" y="229">404 / 500 friendly error pages</text>
   <rect class="box" x="416" y="250" width="268" height="62"/>
   <text class="file" x="428" y="272">validation.py</text>
-  <text class="desc" x="428" y="291">Server-side checks on every field</text>
+  <text class="desc" x="428" y="291">Field rules defined once; checks every field</text>
   <rect class="box" x="416" y="326" width="268" height="78"/>
   <text class="file" x="428" y="348">calculator.py  &#8212; business logic</text>
-  <text class="desc" x="428" y="367">Fuel, driver, truck costs, net profit,</text>
-  <text class="desc" x="428" y="384">margin, profit/mile, Accept/Decline</text>
+  <text class="desc" x="428" y="367">Costs, est. net profit, margin, target</text>
+  <text class="desc" x="428" y="384">rate, Accept/Negotiate/Decline, charts</text>
   <rect class="box" x="416" y="418" width="268" height="62"/>
   <text class="file" x="428" y="440">diesel_api.py  &#8212; integration</text>
-  <text class="desc" x="428" y="459">Calls EIA, caches 1 hr, falls back</text>
+  <text class="desc" x="428" y="459">Calls EIA, cache, fallback, safe logs</text>
   <rect class="box" x="416" y="494" width="268" height="36" fill="#fff8e0" stroke="#f5b800"/>
   <text class="desc" x="428" y="517">.env &#8594; SECRET_KEY, EIA_API_KEY (never in code)</text>
 
@@ -110,6 +110,6 @@
   <rect x="20" y="560" width="1060" height="64" fill="#ffffff" stroke="#c9cfd6"/>
   <rect x="20" y="560" width="4" height="64" fill="#f5b800"/>
   <text x="36" y="582" font-weight="700" fill="#0c2340">Trace: "Calculate and Save Load"</text>
-  <text class="desc" x="36" y="602">main.js validates form &#8594; POST /loads/new &#8594; validation.py checks values &#8594; database.create_load() INSERT &#8594; redirect to /loads/&lt;id&gt;</text>
-  <text class="desc" x="36" y="618">&#8594; database.get_load() SELECT &#8594; calculator.calculate_load() &#8594; load_detail.html renders KPIs, decision and expense breakdown in the browser</text>
+  <text class="desc" x="36" y="602">main.js validates form &#8594; POST /loads/new &#8594; validation.py checks values &#8594; server sets price source &#8594; database.create_load() INSERT &#8594; redirect</text>
+  <text class="desc" x="36" y="618">&#8594; database.get_load() SELECT &#8594; calculator.calculate_load() &#8594; load_detail.html renders KPIs, decision, target rate and expense breakdown</text>
 </svg>

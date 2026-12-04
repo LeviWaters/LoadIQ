@@ -8,18 +8,28 @@
   <a class="btn" href="{{ url_for('load_detail', load_id=load_id) if is_edit else url_for('load_history') }}">Cancel</a>
 {% endblock %}
 
-{# One labeled input with its error message. data-* attributes are read by main.js for client-side checks. #}
-{% macro field(name, label, type='text', min=None, max=None, required=True, step=None, prefix=None, suffix=None, hint=None) %}
+{# One labeled input with its error message.
+   The label and rules come from validation.py (text_rules / number_rules) and are
+   written into data-* attributes, so main.js checks exactly what the server checks. #}
+{% macro field(name, prefix=None, suffix=None, hint=None) %}
+  {% set is_number = name in number_rules %}
+  {% set rule = number_rules[name] if is_number else text_rules[name] %}
+  {% set required = rule.required if is_number else true %}
   <div class="field {{ 'has-error' if errors.get(name) }}">
-    <label for="{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+    <label for="{{ name }}">{{ rule.label }}{% if required %} <span class="req">*</span>{% endif %}</label>
     <div class="input-wrap">
       {% if prefix %}<span class="affix">{{ prefix }}</span>{% endif %}
-      <input id="{{ name }}" name="{{ name }}" value="{{ form.get(name, '')|plain_number }}"
-             {% if type == 'number' %}type="text" inputmode="decimal" data-number="true"{% else %}type="text"{% endif %}
-             {% if min is not none %}data-min="{{ min }}"{% endif %}
-             {% if max is not none %}data-max="{{ max }}"{% endif %}
+      <input id="{{ name }}" name="{{ name }}" type="text" value="{{ form.get(name, '')|plain_number }}"
+             data-label="{{ rule.label }}"
              {% if required %}data-required="true"{% endif %}
-             data-label="{{ label }}" autocomplete="off">
+             {% if is_number %}
+               inputmode="decimal" data-number="true"
+               data-min="{{ rule.min }}" data-max="{{ rule.max }}"
+               {% if rule.min_exclusive %}data-min-exclusive="true"{% endif %}
+             {% else %}
+               data-max-length="{{ rule.max_length }}"
+             {% endif %}
+             autocomplete="off">
       {% if suffix %}<span class="affix">{{ suffix }}</span>{% endif %}
     </div>
     <div class="field-error">{{ errors.get(name, '') }}</div>
@@ -28,7 +38,7 @@
 {% endmacro %}
 
 {% block content %}
-<form id="load-form" method="post" novalidate
+<form id="load-form" method="post" novalidate data-target-margin="{{ target_margin }}"
       action="{{ url_for('edit_load', load_id=load_id) if is_edit else url_for('new_load') }}">
   <div class="form-layout">
     <div class="form-main">
@@ -36,20 +46,20 @@
       <section class="panel">
         <div class="panel-header"><h2>Load Information</h2></div>
         <div class="panel-body form-grid">
-          {{ field('load_number', 'Load number', max=20, hint='Your reference, e.g. LQ-10430') }}
-          {{ field('customer', 'Customer', max=60) }}
-          {{ field('origin', 'Origin', max=60, hint='City, ST') }}
-          {{ field('destination', 'Destination', max=60, hint='City, ST') }}
+          {{ field('load_number', hint='Your reference, e.g. LQ-10430') }}
+          {{ field('customer') }}
+          {{ field('origin', hint='City, ST') }}
+          {{ field('destination', hint='City, ST') }}
         </div>
       </section>
 
       <section class="panel">
         <div class="panel-header"><h2>Revenue &amp; Miles</h2></div>
         <div class="panel-body form-grid">
-          {{ field('revenue', 'Load revenue', 'number', min=0, max=1000000, prefix='$', hint='Total rate paid, incl. fuel surcharge') }}
-          {{ field('loaded_miles', 'Loaded miles', 'number', min=0, max=5000, suffix='mi') }}
-          {{ field('empty_miles', 'Empty (deadhead) miles', 'number', min=0, max=2000, required=False, suffix='mi', hint='Miles driven empty to reach pickup') }}
-          {{ field('mpg', 'Truck fuel efficiency', 'number', min=2, max=15, suffix='MPG') }}
+          {{ field('revenue', prefix='$', hint='Total rate paid, incl. fuel surcharge') }}
+          {{ field('loaded_miles', suffix='mi') }}
+          {{ field('empty_miles', suffix='mi', hint='Miles driven empty to reach pickup') }}
+          {{ field('mpg', suffix='MPG') }}
         </div>
       </section>
 
@@ -66,14 +76,13 @@
               </select>
               <button type="button" class="btn" id="fetch-diesel">Get Current EIA Price</button>
             </div>
-            <div class="hint" id="fuel-source-text">Source: {{ form.get('fuel_price_source', 'Manual entry') }}</div>
-            <input type="hidden" id="fuel_price_source" name="fuel_price_source" value="{{ form.get('fuel_price_source', 'Manual entry') }}">
+            <div class="hint" id="fuel-source-text" aria-live="polite">Source: {{ source_text }}</div>
           </div>
-          {{ field('fuel_price', 'Diesel price', 'number', min=1, max=10, prefix='$', suffix='/gal') }}
-          {{ field('driver_pay_rate', 'Driver pay', 'number', min=0, max=3, prefix='$', suffix='/mi', hint='Paid on all miles') }}
-          {{ field('overhead_per_mile', 'Truck & overhead', 'number', min=0, max=5, prefix='$', suffix='/mi', hint='Truck payment, insurance, maintenance, tires') }}
-          {{ field('tolls', 'Tolls', 'number', min=0, max=5000, required=False, prefix='$') }}
-          {{ field('other_expenses', 'Other expenses', 'number', min=0, max=25000, required=False, prefix='$', hint='Lumper, permits, detention, etc.') }}
+          {{ field('fuel_price', prefix='$', suffix='/gal') }}
+          {{ field('driver_pay_rate', prefix='$', suffix='/mi', hint='Paid on all miles') }}
+          {{ field('overhead_per_mile', prefix='$', suffix='/mi', hint='Truck payment, insurance, maintenance, tires') }}
+          {{ field('tolls', prefix='$') }}
+          {{ field('other_expenses', prefix='$', hint='Lumper, permits, detention, etc.') }}
         </div>
       </section>
     </div>
@@ -90,9 +99,16 @@
             <div><dt>Truck &amp; overhead</dt><dd id="est-truck">&ndash;</dd></div>
             <div><dt>Tolls + other</dt><dd id="est-other">&ndash;</dd></div>
             <div class="est-total"><dt>Total expenses</dt><dd id="est-expenses">&ndash;</dd></div>
-            <div class="est-total"><dt>Net profit</dt><dd id="est-profit">&ndash;</dd></div>
+            <div class="est-total"><dt>Est. net profit</dt><dd id="est-profit">&ndash;</dd></div>
             <div><dt>Profit margin</dt><dd id="est-margin">&ndash;</dd></div>
             <div><dt>Profit per mile</dt><dd id="est-ppm">&ndash;</dd></div>
+          </dl>
+          <h3 class="subhead">Target Rate</h3>
+          <dl class="est-list">
+            <div><dt>Break-even rate</dt><dd id="est-breakeven">&ndash;</dd></div>
+            <div class="est-total"><dt>Target rate ({{ '%.0f'|format(target_margin) }}% margin)</dt><dd id="est-target">&ndash;</dd></div>
+            <div><dt>Per loaded mile</dt><dd id="est-target-mile">&ndash;</dd></div>
+            <div><dt id="est-gap-label">Rate gap</dt><dd id="est-gap">&ndash;</dd></div>
           </dl>
           <div class="stack-bar" id="est-bar" aria-hidden="true"></div>
           <ul class="legend">
@@ -104,7 +120,7 @@
           </ul>
         </div>
         <div class="panel-footer">
-          <button type="submit" class="btn btn-primary btn-block">{{ 'Save Changes' if is_edit else 'Calculate and Save Load' }}</button>
+          <button type="submit" class="btn btn-primary btn-block" id="save-btn">{{ 'Save Changes' if is_edit else 'Calculate and Save Load' }}</button>
         </div>
       </section>
     </aside>
