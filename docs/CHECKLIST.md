@@ -24,8 +24,8 @@
 - [x] Integration with an outside service — U.S. EIA Open Data API (weekly retail diesel prices)
 
 ## GitHub Repository and Documentation
-- [ ] New GitHub repository created for this project
-- [ ] Repository is public or instructor added as collaborator
+- [x] New GitHub repository created for this project — https://github.com/LeviWaters/LoadIQ
+- [x] Repository is public
 - [x] README.md: what the app does, install/run steps, environment variables
 
 ## Bonus
