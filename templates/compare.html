@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, breakdown_bar %}
+
+{% block title %}Compare Loads{% endblock %}
+{% block breadcrumb %}LoadIQ / Loads / Compare{% endblock %}
+{% block heading %}Compare Loads{% endblock %}
+{% block actions %}
+  <a class="btn" href="{{ url_for('load_history') }}">Back to History</a>
+{% endblock %}
+
+{% block content %}
+{# Each row: label, key in the load dict, how to format it #}
+{% set rows = [
+  ('Customer', 'customer', 'text'),
+  ('Revenue', 'revenue', 'money'),
+  ('Total miles', 'total_miles', 'miles'),
+  ('Revenue / mile', 'revenue_per_mile', 'money'),
+  ('Fuel cost', 'fuel_cost', 'money'),
+  ('Driver pay', 'driver_cost', 'money'),
+  ('Truck & overhead', 'overhead_cost', 'money'),
+  ('Tolls', 'tolls', 'money'),
+  ('Other expenses', 'other_expenses', 'money'),
+  ('Total expenses', 'total_expenses', 'money'),
+  ('Cost / mile', 'cost_per_mile', 'money'),
+  ('Net profit', 'net_profit', 'money'),
+  ('Profit margin', 'profit_margin', 'percent'),
+  ('Profit / mile', 'profit_per_mile', 'money'),
+] %}
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>{{ loads|length }} loads side by side</h2>
+    <span class="muted">Highlighted column = best profit per mile</span>
+  </div>
+  <div class="table-wrap">
+    <table class="grid compare-table">
+      <thead>
+        <tr>
+          <th></th>
+          {% for load in loads %}
+            <th class="{{ 'best' if load.id == best_id }}">
+              <a href="{{ url_for('load_detail', load_id=load.id) }}">{{ load.load_number }}</a>
+              <div class="lane">{{ load.origin }} &rarr; {{ load.destination }}</div>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for label, key, kind in rows %}
+        <tr>
+          <th scope="row">{{ label }}</th>
+          {% for load in loads %}
+            {% set value = load[key] %}
+            <td class="{{ 'num' if kind != 'text' }} {{ 'best' if load.id == best_id }} {{ 'text-bad' if kind != 'text' and value < 0 }}">
+              {% if kind == 'money' %}{{ value|money }}
+              {% elif kind == 'percent' %}{{ '%.1f'|format(value) }}%
+              {% elif kind == 'miles' %}{{ '{:,.0f}'.format(value) }}
+              {% else %}{{ value }}{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+        <tr>
+          <th scope="row">Expense mix</th>
+          {% for load in loads %}
+            <td class="{{ 'best' if load.id == best_id }}">{{ breakdown_bar(load.breakdown) }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row">Status</th>
+          {% for load in loads %}
+            <td class="{{ 'best' if load.id == best_id }}">{{ status_badge(load.status) }} <span class="muted">{{ load.recommendation }}</span></td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="panel-footer">
+    <ul class="legend">
+      <li><span class="swatch seg-fuel"></span>Fuel</li>
+      <li><span class="swatch seg-driver"></span>Driver</li>
+      <li><span class="swatch seg-truck"></span>Truck</li>
+      <li><span class="swatch seg-tolls"></span>Tolls</li>
+      <li><span class="swatch seg-other"></span>Other</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

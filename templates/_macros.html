@@ -1,0 +1,15 @@
+{# Small reusable pieces of HTML shared by several pages. #}
+
+{% macro status_badge(status) -%}
+  {%- set css = {'Profitable': 'good', 'Low Margin': 'warn', 'Unprofitable': 'bad'}[status] -%}
+  <span class="badge badge-{{ css }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro breakdown_bar(rows) -%}
+  <div class="stack-bar" role="img" aria-label="Expense breakdown">
+    {%- for row in rows if row.amount > 0 %}
+      <span class="seg seg-{{ row.key }}" style="width: {{ '%.2f'|format(row.percent) }}%"
+            title="{{ row.label }}: {{ '%.1f'|format(row.percent) }}%"></span>
+    {%- endfor %}
+  </div>
+{%- endmacro %}

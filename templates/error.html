@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ code }}{% endblock %}
+{% block breadcrumb %}LoadIQ / Error{% endblock %}
+{% block heading %}Error {{ code }}{% endblock %}
+
+{% block content %}
+<section class="panel empty-state">
+  <h2>{{ message }}</h2>
+  <p><a class="btn btn-primary" href="{{ url_for('dashboard') }}">Return to Dashboard</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}LoadIQ / Dashboard{% endblock %}
+{% block heading %}Profitability Dashboard{% endblock %}
+{% block actions %}
+  <a class="btn btn-primary" href="{{ url_for('new_load') }}">+ New Load</a>
+{% endblock %}
+
+{% block content %}
+{% if summary %}
+  <section class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Loads analyzed</div>
+      <div class="kpi-value">{{ summary.count }}</div>
+      <div class="kpi-sub">
+        <span class="text-good">{{ summary.profitable }} profitable</span> &middot;
+        <span class="text-warn">{{ summary.low_margin }} low</span> &middot;
+        <span class="text-bad">{{ summary.unprofitable }} unprofitable</span>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total revenue</div>
+      <div class="kpi-value">{{ summary.total_revenue|money }}</div>
+      <div class="kpi-sub">All saved loads</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total net profit</div>
+      <div class="kpi-value {{ 'text-bad' if summary.total_profit < 0 else 'text-good' }}">{{ summary.total_profit|money }}</div>
+      <div class="kpi-sub">After all operating costs</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Average margin</div>
+      <div class="kpi-value">{{ '%.1f'|format(summary.avg_margin) }}%</div>
+      <div class="kpi-sub">Target: {{ '%.0f'|format(target_margin) }}% or higher</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg profit / mile</div>
+      <div class="kpi-value">{{ summary.avg_profit_per_mile|money }}</div>
+      <div class="kpi-sub">Includes empty miles</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Recent Loads</h2>
+      <a href="{{ url_for('load_history') }}" class="link">View all loads &rsaquo;</a>
+    </div>
+    <div class="table-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>Load #</th><th>Customer</th><th>Lane</th>
+            <th class="num">Revenue</th><th class="num">Miles</th>
+            <th class="num">Net Profit</th><th class="num">Margin</th>
+            <th class="num">Profit/Mi</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for load in recent %}
+          <tr>
+            <td class="nowrap"><a href="{{ url_for('load_detail', load_id=load.id) }}">{{ load.load_number }}</a></td>
+            <td>{{ load.customer }}</td>
+            <td class="nowrap">{{ load.origin }} &rarr; {{ load.destination }}</td>
+            <td class="num">{{ load.revenue|money }}</td>
+            <td class="num">{{ '{:,.0f}'.format(load.total_miles) }}</td>
+            <td class="num {{ 'text-bad' if load.net_profit < 0 }}">{{ load.net_profit|money }}</td>
+            <td class="num">{{ '%.1f'|format(load.profit_margin) }}%</td>
+            <td class="num">{{ load.profit_per_mile|money }}</td>
+            <td>{{ status_badge(load.status) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="panel empty-state">
+    <h2>No loads yet</h2>
+    <p>Enter a load's revenue, miles and costs to see whether it is worth hauling.</p>
+    <a class="btn btn-primary" href="{{ url_for('new_load') }}">Analyze your first load</a>
+  </section>
+{% endif %}
+{% endblock %}

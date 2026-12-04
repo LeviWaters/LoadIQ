@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+
+{% block title %}Load History{% endblock %}
+{% block breadcrumb %}LoadIQ / Loads{% endblock %}
+{% block heading %}Load History{% endblock %}
+{% block actions %}
+  <a class="btn btn-primary" href="{{ url_for('new_load') }}">+ New Load</a>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <form class="toolbar" method="get" action="{{ url_for('load_history') }}">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search load #, customer, city" aria-label="Search loads">
+    <select name="status" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for option in ['Profitable', 'Low Margin', 'Unprofitable'] %}
+        <option value="{{ option }}" {{ 'selected' if status == option }}>{{ option }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn">Filter</button>
+    {% if status or search %}<a class="link" href="{{ url_for('load_history') }}">Clear</a>{% endif %}
+  </form>
+
+  <!-- Checking 2-4 boxes and pressing Compare sends /compare?ids=1&ids=2 -->
+  <form id="compare-form" method="get" action="{{ url_for('compare') }}">
+    <div class="table-wrap">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th class="check"><span class="sr-only">Select</span></th>
+            <th>Load #</th><th>Customer</th><th>Lane</th>
+            <th class="num">Revenue</th><th class="num">Miles</th><th class="num">Expenses</th>
+            <th class="num">Net Profit</th><th class="num">Margin</th><th class="num">Profit/Mi</th>
+            <th>Status</th><th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for load in loads %}
+          <tr>
+            <td class="check"><input type="checkbox" name="ids" value="{{ load.id }}" aria-label="Select {{ load.load_number }}"></td>
+            <td class="nowrap"><a href="{{ url_for('load_detail', load_id=load.id) }}">{{ load.load_number }}</a></td>
+            <td>{{ load.customer }}</td>
+            <td class="nowrap">{{ load.origin }} &rarr; {{ load.destination }}</td>
+            <td class="num">{{ load.revenue|money }}</td>
+            <td class="num">{{ '{:,.0f}'.format(load.total_miles) }}</td>
+            <td class="num">{{ load.total_expenses|money }}</td>
+            <td class="num {{ 'text-bad' if load.net_profit < 0 }}">{{ load.net_profit|money }}</td>
+            <td class="num">{{ '%.1f'|format(load.profit_margin) }}%</td>
+            <td class="num">{{ load.profit_per_mile|money }}</td>
+            <td>{{ status_badge(load.status) }}</td>
+            <td class="nowrap muted">{{ load.updated_at }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="12" class="empty-row">No loads match.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="panel-footer compare-bar">
+      <span id="compare-count" class="muted">Select 2&ndash;4 loads to compare</span>
+      <button type="submit" class="btn btn-primary" id="compare-btn" disabled>Compare Selected</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

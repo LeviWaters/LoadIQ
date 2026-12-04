@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0c2340"/>
+    </marker>
+    <style>
+      .tier { fill: #ffffff; stroke: #c9cfd6; stroke-width: 1; }
+      .head { fill: #0c2340; }
+      .headtext { fill: #ffffff; font-weight: 600; font-size: 14px; letter-spacing: 0.5px; }
+      .box { fill: #f6f7f9; stroke: #c9cfd6; }
+      .file { font-weight: 600; fill: #0c2340; }
+      .desc { fill: #5d6875; font-size: 12px; }
+      .flow { stroke: #0c2340; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .flowlabel { fill: #1d5fa7; font-size: 11.5px; font-weight: 600; }
+      .ext { fill: #fff8e0; stroke: #f5b800; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="640" fill="#eceef1"/>
+  <rect width="1100" height="44" fill="#111418"/>
+  <rect y="44" width="1100" height="3" fill="#f5b800"/>
+  <rect x="20" y="12" width="26" height="20" fill="#f5b800"/>
+  <text x="25" y="27" font-weight="800" font-size="12" fill="#111418">IQ</text>
+  <text x="54" y="28" fill="#ffffff" font-size="17">Load<tspan fill="#f5b800" font-weight="700">IQ</tspan> &#8212; N-Tier Architecture</text>
+
+  <!-- Presentation tier -->
+  <rect class="tier" x="20" y="70" width="300" height="470"/>
+  <rect class="head" x="20" y="70" width="300" height="34"/>
+  <text class="headtext" x="34" y="92">1  PRESENTATION TIER (browser)</text>
+  <rect class="box" x="36" y="120" width="268" height="78"/>
+  <text class="file" x="48" y="142">templates/*.html</text>
+  <text class="desc" x="48" y="161">Jinja pages built on base.html:</text>
+  <text class="desc" x="48" y="178">dashboard, load form, detail, history,</text>
+  <text class="desc" x="48" y="193">compare, error</text>
+  <rect class="box" x="36" y="212" width="268" height="60"/>
+  <text class="file" x="48" y="234">static/css/style.css</text>
+  <text class="desc" x="48" y="253">Enterprise TMS styling, mobile layout</text>
+  <rect class="box" x="36" y="286" width="268" height="100"/>
+  <text class="file" x="48" y="308">static/js/main.js</text>
+  <text class="desc" x="48" y="327">Client-side validation</text>
+  <text class="desc" x="48" y="344">Live profit estimate while typing</text>
+  <text class="desc" x="48" y="361">fetch('/api/diesel-price') button</text>
+  <text class="desc" x="48" y="378">Compare selection, delete confirm</text>
+
+  <!-- Application tier -->
+  <rect class="tier" x="400" y="70" width="300" height="470"/>
+  <rect class="head" x="400" y="70" width="300" height="34"/>
+  <text class="headtext" x="414" y="92">2  APPLICATION TIER (Flask)</text>
+  <rect class="box" x="416" y="120" width="268" height="116"/>
+  <text class="file" x="428" y="142">app.py  &#8212; routes</text>
+  <text class="desc" x="428" y="161">GET  /   /loads   /loads/&lt;id&gt;   /compare</text>
+  <text class="desc" x="428" y="178">GET+POST  /loads/new   /loads/&lt;id&gt;/edit</text>
+  <text class="desc" x="428" y="195">POST  /loads/&lt;id&gt;/delete</text>
+  <text class="desc" x="428" y="212">GET  /api/diesel-price  (JSON)</text>
+  <text class="desc" x="428" y="229">404 / 500 friendly error pages</text>
+  <rect class="box" x="416" y="250" width="268" height="62"/>
+  <text class="file" x="428" y="272">validation.py</text>
+  <text class="desc" x="428" y="291">Server-side checks on every field</text>
+  <rect class="box" x="416" y="326" width="268" height="78"/>
+  <text class="file" x="428" y="348">calculator.py  &#8212; business logic</text>
+  <text class="desc" x="428" y="367">Fuel, driver, truck costs, net profit,</text>
+  <text class="desc" x="428" y="384">margin, profit/mile, Accept/Decline</text>
+  <rect class="box" x="416" y="418" width="268" height="62"/>
+  <text class="file" x="428" y="440">diesel_api.py  &#8212; integration</text>
+  <text class="desc" x="428" y="459">Calls EIA, caches 1 hr, falls back</text>
+  <rect class="box" x="416" y="494" width="268" height="36" fill="#fff8e0" stroke="#f5b800"/>
+  <text class="desc" x="428" y="517">.env &#8594; SECRET_KEY, EIA_API_KEY (never in code)</text>
+
+  <!-- Data tier -->
+  <rect class="tier" x="780" y="70" width="300" height="250"/>
+  <rect class="head" x="780" y="70" width="300" height="34"/>
+  <text class="headtext" x="794" y="92">3  DATA TIER (SQLite)</text>
+  <rect class="box" x="796" y="120" width="268" height="62"/>
+  <text class="file" x="808" y="142">database.py</text>
+  <text class="desc" x="808" y="161">create / read / update / delete</text>
+  <text class="desc" x="808" y="176">parameterized SQL (no injection)</text>
+  <rect class="box" x="796" y="196" width="268" height="108"/>
+  <text class="file" x="808" y="218">loadiq.db  &#8212; table: loads</text>
+  <text class="desc" x="808" y="237">load_number, customer, origin,</text>
+  <text class="desc" x="808" y="254">destination, revenue, miles, mpg,</text>
+  <text class="desc" x="808" y="271">fuel_price, driver pay, truck cost,</text>
+  <text class="desc" x="808" y="288">tolls, other, created/updated</text>
+
+  <!-- External service -->
+  <rect class="ext" x="780" y="390" width="300" height="150"/>
+  <text x="794" y="414" font-weight="700" fill="#0c2340" font-size="14">EXTERNAL SERVICE</text>
+  <text class="file" x="794" y="440">U.S. EIA Open Data API v2</text>
+  <text class="desc" x="794" y="460">api.eia.gov/v2/petroleum/pri/gnd/data</text>
+  <text class="desc" x="794" y="480">Sends: api_key, series id, region</text>
+  <text class="desc" x="794" y="500">Returns: weekly retail diesel $/gal</text>
+  <text class="desc" x="794" y="520">Only the server calls it (key stays secret)</text>
+
+  <!-- Arrows -->
+  <path class="flow" d="M320,150 L400,150"/>
+  <text class="flowlabel" x="326" y="142">HTTP request</text>
+  <path class="flow" d="M400,190 L320,190"/>
+  <text class="flowlabel" x="327" y="207">HTML/JSON</text>
+
+  <path class="flow" d="M700,150 L780,150"/>
+  <text class="flowlabel" x="708" y="142">SQL</text>
+  <path class="flow" d="M780,175 L700,175"/>
+  <text class="flowlabel" x="712" y="192">rows</text>
+
+  <path class="flow" d="M684,445 L780,445"/>
+  <text class="flowlabel" x="694" y="437">HTTPS + key</text>
+  <path class="flow" d="M780,470 L684,470"/>
+  <text class="flowlabel" x="706" y="487">JSON price</text>
+
+  <!-- Footer: example trace -->
+  <rect x="20" y="560" width="1060" height="64" fill="#ffffff" stroke="#c9cfd6"/>
+  <rect x="20" y="560" width="4" height="64" fill="#f5b800"/>
+  <text x="36" y="582" font-weight="700" fill="#0c2340">Trace: "Calculate and Save Load"</text>
+  <text class="desc" x="36" y="602">main.js validates form &#8594; POST /loads/new &#8594; validation.py checks values &#8594; database.create_load() INSERT &#8594; redirect to /loads/&lt;id&gt;</text>
+  <text class="desc" x="36" y="618">&#8594; database.get_load() SELECT &#8594; calculator.calculate_load() &#8594; load_detail.html renders KPIs, decision and expense breakdown in the browser</text>
+</svg>

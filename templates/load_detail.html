@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, breakdown_bar %}
+
+{% block title %}Load {{ load.load_number }}{% endblock %}
+{% block breadcrumb %}LoadIQ / Loads / {{ load.load_number }}{% endblock %}
+{% block heading %}Load {{ load.load_number }} {{ status_badge(load.status) }}{% endblock %}
+{% block actions %}
+  <a class="btn" href="{{ url_for('load_history') }}">Back</a>
+  <a class="btn btn-primary" href="{{ url_for('edit_load', load_id=load.id) }}">Edit</a>
+  <form method="post" action="{{ url_for('remove_load', load_id=load.id) }}" class="inline-form"
+        data-confirm="Delete load {{ load.load_number }}? This cannot be undone.">
+    <button type="submit" class="btn btn-danger">Delete</button>
+  </form>
+{% endblock %}
+
+{% block content %}
+{% set tone = {'Profitable': 'good', 'Low Margin': 'warn', 'Unprofitable': 'bad'}[load.status] %}
+<div class="decision decision-{{ tone }}">
+  <strong>Recommendation: {{ load.recommendation }}</strong>
+  <span>
+    {% if load.status == 'Profitable' %}
+      This load clears the {{ '%.0f'|format(target_margin) }}% target margin.
+    {% elif load.status == 'Low Margin' %}
+      This load covers its costs but earns less than the {{ '%.0f'|format(target_margin) }}% target margin.
+      Break-even rate: {{ load.total_expenses|money }}.
+    {% else %}
+      This load costs more to run than it pays. You would need at least {{ load.total_expenses|money }} to break even.
+    {% endif %}
+  </span>
+</div>
+
+<section class="kpi-strip">
+  <div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-value">{{ load.revenue|money }}</div><div class="kpi-sub">{{ load.revenue_per_mile|money }} / mi</div></div>
+  <div class="kpi"><div class="kpi-label">Total expenses</div><div class="kpi-value">{{ load.total_expenses|money }}</div><div class="kpi-sub">{{ load.cost_per_mile|money }} / mi</div></div>
+  <div class="kpi"><div class="kpi-label">Net profit</div><div class="kpi-value text-{{ tone }}">{{ load.net_profit|money }}</div><div class="kpi-sub">Revenue &minus; expenses</div></div>
+  <div class="kpi"><div class="kpi-label">Profit margin</div><div class="kpi-value text-{{ tone }}">{{ '%.1f'|format(load.profit_margin) }}%</div><div class="kpi-sub">Target {{ '%.0f'|format(target_margin) }}%</div></div>
+  <div class="kpi"><div class="kpi-label">Profit per mile</div><div class="kpi-value text-{{ tone }}">{{ load.profit_per_mile|money }}</div><div class="kpi-sub">{{ '{:,.0f}'.format(load.total_miles) }} total miles</div></div>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <div class="panel-header"><h2>Expense Breakdown</h2></div>
+    <div class="panel-body">
+      {{ breakdown_bar(breakdown) }}
+      <div class="table-wrap">
+        <table class="grid">
+          <thead><tr><th>Category</th><th class="num">Amount</th><th class="num">Per mile</th><th class="num">% of expenses</th></tr></thead>
+          <tbody>
+            {% for row in breakdown %}
+            <tr>
+              <td><span class="swatch seg-{{ row.key }}"></span>{{ row.label }}</td>
+              <td class="num">{{ row.amount|money }}</td>
+              <td class="num">{{ row.per_mile|money }}</td>
+              <td class="num">{{ '%.1f'|format(row.percent) }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th>Total</th><th class="num">{{ load.total_expenses|money }}</th><th class="num">{{ load.cost_per_mile|money }}</th><th class="num">100%</th></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2>Load Details</h2></div>
+    <div class="panel-body">
+      <dl class="detail-list">
+        <div><dt>Customer</dt><dd>{{ load.customer }}</dd></div>
+        <div><dt>Lane</dt><dd>{{ load.origin }} &rarr; {{ load.destination }}</dd></div>
+        <div><dt>Loaded / empty miles</dt><dd>{{ '{:,.0f}'.format(load.loaded_miles) }} / {{ '{:,.0f}'.format(load.empty_miles) }}</dd></div>
+        <div><dt>Fuel efficiency</dt><dd>{{ load.mpg }} MPG &middot; {{ load.fuel_gallons }} gal</dd></div>
+        <div><dt>Diesel price</dt><dd>${{ '%.3f'|format(load.fuel_price) }} / gal ({{ region_name }})</dd></div>
+        <div><dt>Price source</dt><dd>{{ load.fuel_price_source }}</dd></div>
+        <div><dt>Driver pay</dt><dd>{{ load.driver_pay_rate|money }} / mi</dd></div>
+        <div><dt>Truck &amp; overhead</dt><dd>{{ load.overhead_per_mile|money }} / mi</dd></div>
+        <div><dt>Created</dt><dd>{{ load.created_at }}</dd></div>
+        <div><dt>Last updated</dt><dd>{{ load.updated_at }}</dd></div>
+      </dl>
+    </div>
+  </section>
+</div>
+{% endblock %}

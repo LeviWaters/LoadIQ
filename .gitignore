@@ -1,0 +1,11 @@
+# Secrets - never commit
+.env
+
+# Local database (recreated automatically; use seed.py for demo data)
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
