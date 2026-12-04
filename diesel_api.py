@@ -94,9 +94,9 @@ def _fetch_from_eia(region):
 def _fallback_price(region):
     """Used when EIA cannot be reached. The default is set in .env."""
     try:
-        price = float(os.environ.get("DEFAULT_DIESEL_PRICE", "3.75"))
+        price = float(os.environ.get("DEFAULT_DIESEL_PRICE", "5.50"))
     except ValueError:
-        price = 3.75
+        price = 5.50
     return {
         "price": price,
         "period": None,

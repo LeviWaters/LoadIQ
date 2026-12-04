@@ -66,7 +66,7 @@ Open http://127.0.0.1:5000
 |---|---|---|
 | `SECRET_KEY` | Yes | Signs Flask session cookies (used for flash messages). Generate with `python -c "import secrets; print(secrets.token_hex(32))"` |
 | `EIA_API_KEY` | Yes, for live prices | Free key from https://www.eia.gov/opendata/register.php. Without it the app still works using `DEFAULT_DIESEL_PRICE` |
-| `DEFAULT_DIESEL_PRICE` | No | Fallback $/gal if EIA is unavailable (default 3.75) |
+| `DEFAULT_DIESEL_PRICE` | No | Fallback $/gal if EIA is unavailable (default 5.50) |
 | `FLASK_DEBUG` | No | `1` for development error pages, `0` otherwise |
 | `DATABASE_PATH` | No | Custom path for the SQLite file (default `loadiq.db` next to `app.py`) |
 

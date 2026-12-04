@@ -81,6 +81,7 @@ h1, h2 { margin: 0; font-weight: 600; }
   padding: 0 14px;
   color: #c8ccd2;
   font-weight: 500;
+  white-space: nowrap;
   border-bottom: 3px solid transparent;
   margin-bottom: -3px;
 }
@@ -402,6 +403,12 @@ select:focus, .toolbar input:focus { border-color: var(--blue); }
   .kpi { border-bottom: 1px solid var(--border-light); }
   .form-layout, .two-col { grid-template-columns: 1fr; }
   .sticky { position: static; }
+}
+
+/* ---------- Responsive: narrow laptops ---------- */
+@media (max-width: 900px) {
+  .topnav { gap: 12px; }
+  .ticker-meta { display: none; }
 }
 
 /* ---------- Responsive: phones ---------- */
